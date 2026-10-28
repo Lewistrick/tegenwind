@@ -493,6 +493,16 @@ interface RouteDao {
     )
     suspend fun setLearned(routeId: Long, idx: Int, logMean: Double, logVar: Double, passes: Int)
 
+    @Query("UPDATE route_segments SET gradePct = :gradePct WHERE routeId = :routeId AND idx = :idx")
+    suspend fun setGrade(routeId: Long, idx: Int, gradePct: Double?)
+
+    /** New slopes together with what the segments learned against them. */
+    @Transaction
+    suspend fun setSlopes(segments: List<RouteSegmentEntity>) {
+        segments.forEach { setGrade(it.routeId, it.idx, it.gradePct) }
+        setLearned(segments)
+    }
+
     @Transaction
     suspend fun setLearned(segments: List<RouteSegmentEntity>) {
         segments.forEach { setLearned(it.routeId, it.idx, it.learnedLogMean, it.learnedLogVar, it.learnedPasses) }

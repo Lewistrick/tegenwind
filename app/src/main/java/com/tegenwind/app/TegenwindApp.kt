@@ -16,6 +16,7 @@ import com.tegenwind.app.ride.RideRecorder
 import com.tegenwind.app.ride.backfillLessons
 import com.tegenwind.app.ride.backfillProfiles
 import com.tegenwind.app.ride.backfillSteadyPower
+import com.tegenwind.app.ride.refreshSlopes
 import com.tegenwind.app.ride.backfillWeather
 import com.tegenwind.app.weather.WeatherHistory
 import com.tegenwind.app.routes.RouteEnricher
@@ -52,6 +53,7 @@ class AppContainer(app: Application) {
         setup = { riderSetup.setup.value },
     ) { routeId, rideId ->
         routes.learnLine(routeId, rideId)
+        refreshRouteSlopes(routeId)
         // After the ride is stored and its segments and form have learned from it.
         riderModel.refresh()
     }
@@ -60,6 +62,27 @@ class AppContainer(app: Application) {
     val liveShare = LiveShare()
     val routes: RouteRepository = RouteRepository(db.routes(), db.rides(), RouteEnricher(), appScope) { recorder.live.value != null }
     val weather = WeatherRepository()
+
+    /**
+     * A route's slopes, corrected from the altitude the phone measured on its rides: once for the
+     * rides there are, and again after every new one; never while riding. What the segments
+     * learned is learned again, and the shared tilt and the rider's fit follow.
+     */
+    private val slopePrefs = app.getSharedPreferences("tegenwind", Context.MODE_PRIVATE)
+
+    private suspend fun refreshRouteSlopes(routeId: Long) {
+        if (recorder.live.value != null) return
+        val done = db.rides().ridesOnRoute(routeId).count { !it.simulated && it.endedAtMs != null }
+        if (slopePrefs.getInt("phone_slopes_$routeId", -1) == done) return
+        val loaded = routes.load(routeId) ?: return
+        if (refreshSlopes(db.rides(), db.routes(), loaded, riderModel.learned.value.windFeel)) {
+            db.routes().moveSharedTiltIntoForm()
+            // Every ride's effort was worked out with the old slopes; work it out again with the new.
+            backfillSteadyPower(db.rides(), riderSetup.setup.value)
+            riderModel.refresh()
+        }
+        slopePrefs.edit().putInt("phone_slopes_$routeId", done).apply()
+    }
 
     init {
         routes.resumeStalledEnrichment()
@@ -107,6 +130,8 @@ class AppContainer(app: Application) {
             // Then each line moves toward where the rides stored since it last learned went. After
             // the profiles, so those are learned on the line they are then carried over from.
             routes.learnLines()
+            // Last, on the lines as they now are: slopes from the altitude the phone measured.
+            db.routes().allRoutes().forEach { refreshRouteSlopes(it.id) }
         }
     }
 }
