@@ -196,7 +196,7 @@ class RouteRepository(
     fun resumeStalledEnrichment() {
         scope.launch {
             dao.unenriched().forEach { enrich(it.id) }
-            // Routes looked up before side roads, bridges and lights were kept get them now.
+            // Routes looked up before side roads, bridges and lights were kept, or whose lookup for them failed, get them now.
             dao.routesWithoutMapFeatures().forEach { enrich(it.id) }
         }
     }
@@ -223,10 +223,12 @@ class RouteRepository(
                     withinM = 40.0,
                 )
 
+                // Once enough rides have measured the slopes, they stay: the lookup's are the worse ones.
+                val phoneSlopes = rideDao.ridesOnRoute(routeId).count { !it.simulated && it.endedAtMs != null } >= PhoneSlopes.MIN_RIDES
                 val updated = loaded.segments.mapIndexed { i, s ->
                     val idx = sampleAt.indices.filter { sampleAt[it] >= s.startM - 1 && sampleAt[it] <= s.endM + 1 }
                     s.copy(
-                        gradePct = gradePct(idx.map { sampleAt[it] }, idx.map { elevations[it] }),
+                        gradePct = if (phoneSlopes) s.gradePct else gradePct(idx.map { sampleAt[it] }, idx.map { elevations[it] }),
                         buildings = osm.buildingCounts[i],
                         exposure = RouteEnricher.exposureFromBuildings(osm.buildingCounts[i]),
                         signals = signalAlong.count { it >= s.startM && (it < s.endM || i == loaded.segments.lastIndex) },

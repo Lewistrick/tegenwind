@@ -557,9 +557,12 @@ interface RouteDao {
         if (features.isNotEmpty()) insertMapFeatures(features)
     }
 
-    /** Looked-up routes from before side roads and bridges were kept: their lookup runs once more. */
+    /**
+     * Routes whose side roads and bridges were never kept: looked up before they were, or the lookup
+     * for them failed (the network dropped, the app was closed). Their lookup runs once more.
+     */
     @Query(
-        "SELECT * FROM routes WHERE enrichState = 'done' AND mapFeaturesLooked = 0"
+        "SELECT * FROM routes WHERE enrichState IN ('done', 'failed') AND mapFeaturesLooked = 0"
     )
     suspend fun routesWithoutMapFeatures(): List<RouteEntity>
 
