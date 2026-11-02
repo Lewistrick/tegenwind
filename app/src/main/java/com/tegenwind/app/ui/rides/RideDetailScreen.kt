@@ -169,6 +169,13 @@ fun RideDetailScreen(rideId: Long, onBack: () -> Unit, backLabel: String = "Ride
 
         if (!r.simulated) HowItWentCard(r, routeRides, routePasses, summaryRoute, ghostChoice)
 
+        // How long this ride was spent at each speed: this ride only.
+        speedBins(speeds)?.let { bins ->
+            ChartCard("Time at each speed", "minutes spent riding at each speed, in whole km/h · standing still left out") {
+                SpeedHistogram(bins)
+            }
+        }
+
         // Where this ride's time falls among the route's rides, in ten bars.
         if (!r.simulated && routeRides.size >= 3 && routeRides.any { it.id == r.id }) {
             timeBins(routeRides.map(::totalMs), totalMs(r))?.let { bins ->

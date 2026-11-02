@@ -229,6 +229,11 @@ One scheme:
     10 equal bars from the fastest to the slowest, the count above each bar. Every bar is labelled
     under it with the middle of its range (m:ss), every other label a row lower so ten fit side by
     side. This ride's bar is full blue, the others the same blue at 35%.
+  - **Time at each speed** (a ride's page, above "Among your rides"): one bar per whole km/h in blue,
+    as tall as the minutes spent riding at that speed, with the minutes on the up axis and the speed
+    at the edge of a bar written under it, at every 1, 2 or 5 km/h so the labels stay apart. Only
+    that ride: standing still and gaps in the GPS are left out, and nothing is compared with other
+    rides.
   - **Weekday bars:** the average duration for each weekday, Monday first, bars in blue; a weekday
     without rides has no bar. The minutes axis fits the bars instead of starting at 0, because the
     weekdays differ by a few minutes; the subtitle says so.
