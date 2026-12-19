@@ -37,24 +37,32 @@ import kotlin.math.sin
  * held in your hands is turned. You sit [youAt] of the way down, so most of it is road ahead.
  */
 class HeadingView(
+    // Current lat/long for the user
     private val you: GeoPoint,
+    // Heading angle of `you`
     headingDeg: Double,
-    /** Metres from you to the top edge. */
+    // Metres from `you` to the top edge
     aheadM: Double,
+    // Screen width
     private val widthPx: Float,
+    // Screen height
     private val heightPx: Float,
+    // the percentage of the screen above the user-indicating arrow
     youAt: Float = YOU_AT,
 ) {
+    // geographic scaling constants (scale long (x) and lat (y) into meters)
     private val kx = 111_320.0 * cos(Math.toRadians(you.lat))
     private val ky = 110_574.0
+    // precomputed cos and sin of the heading angle
     private val c = cos(Math.toRadians(headingDeg))
     private val s = sin(Math.toRadians(headingDeg))
+    // absolute value, in pixels, where user indicator is placed
     private val cy = heightPx * youAt
 
-    /** Pixels per metre. */
+    // pixels per meter
     val scale: Double = cy / aheadM
 
-    /** Where [p] lands on screen. */
+    /** Convert some lat/lon point [p] to pixels on screen. */
     fun at(p: GeoPoint): Offset {
         val east = (p.lon - you.lon) * kx
         val north = (p.lat - you.lat) * ky

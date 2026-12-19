@@ -16,13 +16,13 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tegenwind.app.ride.ArrivalPoint
+import com.tegenwind.app.ui.theme.Ink
 import com.tegenwind.app.ui.theme.SpeedColor
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 import kotlin.math.floor
-import com.tegenwind.app.ui.theme.AxisInk
 
 private val clock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val minuteSecond: DateTimeFormatter = DateTimeFormatter.ofPattern("':'mm:ss")
@@ -64,8 +64,8 @@ fun arrivalAxis(points: List<ArrivalPoint>): ArrivalAxis? {
 @Composable
 fun ArrivalChart(points: List<ArrivalPoint>, axis: TimeAxis?, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(color = AxisInk, fontSize = 10.sp)
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val labelStyle = TextStyle(color = Ink, fontSize = 12.sp)
+    val gridColor = MaterialTheme.colorScheme.onSurface
     Canvas(modifier) {
         // Only what the time axis shows, from a point before it so the line enters from the left edge.
         val first = (points.indexOfFirst { axis != null && it.timeMs >= axis.left } - 1).coerceAtLeast(0)

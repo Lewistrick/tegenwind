@@ -497,11 +497,11 @@ class RideRecorder(
         }
         val rideRoute = ride.route ?: return
         val progress = rideRoute.progress
-        val eta = m.predict(progress.progressM, nowMs, weather, form.estimate())
+        val eta = m.predict(progress.etaProgressM, nowMs, weather, form.estimate())
         val live = LiveEta(
             eta = eta,
             form = form.estimate().mean,
-            wind = windNow(m, progress.progressM, nowMs, weather),
+            wind = windNow(m, progress.etaProgressM, nowMs, weather),
             pedalPowerW = livePower(m),
         )
         if (ride.started) arrivalTrail.record(nowMs, eta.arrivalMs, (eta.bandS * 1000).toLong())

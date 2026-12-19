@@ -466,7 +466,7 @@ private fun LiveView(ride: LiveRide, onStop: () -> Unit) {
             // axis: tapping either chart switches both. Stop comes after it, behind the scroll.
             if (ride.route != null) {
                 ChartCard(
-                    "Arrival time", "predicted arrival and its ± · same time axis as speed",
+                    "Arrival time", "predicted arrival with uncertainty bands",
                     Modifier.clickable { fullRide = !fullRide },
                 ) {
                     Box(Modifier.fillMaxWidth().height(180.dp)) {
